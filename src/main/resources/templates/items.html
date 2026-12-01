@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ru"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Домашняя библиотека</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="topbar">
+    <div>
+        <p class="eyebrow">Каталог книг</p>
+        <h1>Домашняя библиотека</h1>
+        <p class="subtitle">Книги, авторы и любимые истории</p>
+    </div>
+    <div class="account">
+        <span sec:authentication="name"></span>
+        <span class="role" sec:authorize="hasRole('ADMIN')">ADMIN</span>
+        <span class="role" sec:authorize="hasRole('USER')">USER</span>
+        <form th:action="@{/logout}" method="post">
+            <button class="button secondary" type="submit">Выйти</button>
+        </form>
+    </div>
+</header>
+
+<main class="layout">
+    <section class="card editor" sec:authorize="hasRole('ADMIN')">
+        <div class="section-heading">
+            <p class="eyebrow" th:text="${item.id == null ? 'Новая запись' : 'Редактирование'}"></p>
+            <h2 th:text="${item.id == null ? 'Добавить книгу' : 'Изменить книгу'}"></h2>
+        </div>
+        <form class="book-form" th:action="@{/items/save}" th:object="${item}" method="post">
+            <input type="hidden" th:field="*{id}">
+            <label>
+                Название
+                <input type="text" th:field="*{title}" placeholder="Например, Солярис" required maxlength="200">
+            </label>
+            <label>
+                Автор
+                <input type="text" th:field="*{author}" placeholder="Имя автора" required maxlength="150">
+            </label>
+            <label>
+                Год издания
+                <input type="number" th:field="*{year}" min="1" max="2100" required>
+            </label>
+            <div class="form-actions">
+                <button class="button primary" type="submit">Сохранить</button>
+                <a class="button ghost" th:if="${item.id != null}" th:href="@{/items}">Отмена</a>
+            </div>
+        </form>
+    </section>
+
+    <section class="card catalogue">
+        <div class="section-heading catalogue-heading">
+            <div>
+                <p class="eyebrow">Каталог</p>
+                <h2>Книги в библиотеке</h2>
+            </div>
+            <span class="counter" th:text="${#lists.size(items)} + ' записей'"></span>
+        </div>
+
+        <div class="user-note" sec:authorize="hasRole('USER')">
+            Режим просмотра: добавление, редактирование и удаление доступны администратору.
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Название</th>
+                    <th>Автор</th>
+                    <th>Год</th>
+                    <th sec:authorize="hasRole('ADMIN')">Действия</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="book : ${items}">
+                    <td th:text="${book.id}"></td>
+                    <td class="title-cell" th:text="${book.title}"></td>
+                    <td th:text="${book.author}"></td>
+                    <td th:text="${book.year}"></td>
+                    <td class="actions" sec:authorize="hasRole('ADMIN')">
+                        <a class="text-link" th:href="@{/items/edit/{id}(id=${book.id})}">Изменить</a>
+                        <a class="text-link danger"
+                           th:href="@{/items/delete/{id}(id=${book.id})}"
+                           onclick="return confirm('Удалить выбранную книгу?')">Удалить</a>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(items)}">
+                    <td class="empty" colspan="5">Каталог пока пуст</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

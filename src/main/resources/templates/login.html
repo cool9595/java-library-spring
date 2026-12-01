@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Вход — Домашняя библиотека</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="auth-page">
+<main class="auth-card">
+    <p class="eyebrow">Домашняя библиотека</p>
+    <h1>Вход в систему</h1>
+    <p class="auth-description">Авторизуйтесь для просмотра каталога книг.</p>
+
+    <div class="message success" th:if="${param.registered}">Регистрация завершена. Теперь можно войти.</div>
+    <div class="message success" th:if="${param.logout}">Вы успешно вышли из системы.</div>
+    <div class="message error" th:if="${param.error}">Неверный email или пароль.</div>
+
+    <form class="auth-form" th:action="@{/login}" method="post">
+        <label>
+            Email
+            <input type="email" name="username" placeholder="user@test.com" required autofocus>
+        </label>
+        <label>
+            Пароль
+            <input type="password" name="password" placeholder="Введите пароль" required>
+        </label>
+        <button class="button primary wide" type="submit">Войти</button>
+    </form>
+
+    <p class="auth-footer">Нет учётной записи? <a th:href="@{/register}">Зарегистрироваться</a></p>
+    <div class="demo-accounts">
+        <strong>Тестовые учётные записи</strong>
+        <span>USER: user@test.com / user123</span>
+        <span>ADMIN: admin@test.com / admin123</span>
+    </div>
+</main>
+</body>
+</html>
